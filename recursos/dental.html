@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentalXR - Exploración 3D</title>
+
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    .controles {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 9999;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        padding: 12px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #087e99;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #07566a;
+    }
+
+    #informacion {
+        position: fixed;
+        bottom: 15px;
+        left: 15px;
+        right: 15px;
+        z-index: 9999;
+        background: rgba(255,255,255,0.95);
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    #quiz {
+        position: fixed;
+        top: 85px;
+        left: 20px;
+        z-index: 9999;
+        background: rgba(255,255,255,0.96);
+        padding: 15px;
+        border-radius: 10px;
+        max-width: 340px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    #quiz h3 {
+        color: #087e99;
+    }
+
+    #respuestas button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        text-align: left;
+    }
+
+    #resultado {
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .controles {
+            top: 10px;
+            left: 10px;
+        }
+
+        #quiz {
+            top: 110px;
+            left: 10px;
+            right: 10px;
+            max-width: 320px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- BOTONES -->
+
+<div class="controles">
+    <button id="activarCaries" type="button">Mostrar caries</button>
+    <button id="restaurar" type="button">Restaurar diente</button>
+</div>
+
+<!-- CUESTIONARIO -->
+
+<div id="quiz">
+
+    <button id="iniciarQuiz" type="button">
+        Iniciar cuestionario
+    </button>
+
+    <div id="panelQuiz" style="display:none;">
+
+        <h3>¿Cuánto sabes sobre tus dientes?</h3>
+
+        <p id="pregunta"></p>
+
+        <div id="respuestas"></div>
+
+        <p id="resultado" aria-live="polite"></p>
+
+        <button id="siguientePregunta" type="button"
+                style="display:none;">
+            Siguiente pregunta
+        </button>
+
+        <button id="reiniciarQuiz" type="button"
+                style="display:none;">
+            Repetir cuestionario
+        </button>
+
+    </div>
+
+</div>
+
+<!-- INFORMACIÓN -->
+
+<div id="informacion" aria-live="polite">
+    Selecciona una parte del diente para conocer su función.
+</div>
+
+<!-- ESCENA A-FRAME -->
+
+<a-scene
+    background="color: #DCEFF5"
+    vr-mode-ui="enabled: true">
+
+    <!-- ILUMINACIÓN -->
+
+    <a-light
+        type="ambient"
+        intensity="0.8">
+    </a-light>
+
+    <a-light
+        type="directional"
+        position="-2 4 3"
+        intensity="0.7">
+    </a-light>
+
+    <!-- DIENTE -->
+
+    <a-entity id="diente" position="0 0 -4">
+
+        <!-- FLOTACIÓN -->
+
+        <a-animation
+            attribute="position"
+            from="0 0 -4"
+            to="0 0.25 -4"
+            direction="alternate"
+            dur="2500"
+            repeat="indefinite">
+        </a-animation>
+
+        <!-- CORONA -->
+
+        <a-sphere
+            id="corona"
+            class="interactivo"
+            position="0 1 0"
+            scale="1 0.8 0.8"
+            color="#FFFFFF">
+        </a-sphere>
+
+        <!-- ESMALTE -->
+
+        <a-sphere
+            id="esmalte"
+            class="interactivo"
+            position="0 1.2 0.5"
+            radius="0.35"
+            color="#AEEFFF"
+            opacity="0.8">
+        </a-sphere>
+
+        <!-- RAÍZ IZQUIERDA -->
+
+        <a-cone
+            id="raiz"
+            class="interactivo"
+            position="-0.35 -0.15 0"
+            radius-bottom="0.05"
+            radius-top="0.35"
+            height="1.8"
+            color="#F5E6CC">
+        </a-cone>
+
+        <!-- RAÍZ DERECHA -->
+
+        <a-cone
+            id="raizDerecha"
+            class="interactivo"
+            position="0.35 -0.15 0"
+            radius-bottom="0.05"
+            radius-top="0.35"
+            height="1.8"
+            color="#F5E6CC">
+        </a-cone>
+
+        <!-- CARIES -->
+
+        <a-sphere
+            id="caries"
+            position="0.3 1.45 0.85"
+            radius="0.3"
+            color="#35241B"
+            visible="false">
+        </a-sphere>
+
+    </a-entity>
+
+    <!-- ETIQUETAS -->
+
+    <a-text
+        id="etiquetaCorona"
+        class="interactivo"
+        value="CORONA"
+        position="1.5 2 -4"
+        color="#087e99"
+        align="center"
+        width="3">
+    </a-text>
+
+    <a-text
+        id="etiquetaEsmalte"
+        class="interactivo"
+        value="ESMALTE"
+        position="1.5 1.5 -4"
+        color="#087e99"
+        align="center"
+        width="3">
+    </a-text>
+
+    <a-text
+        id="etiquetaRaiz"
+        class="interactivo"
+        value="RAIZ"
+        position="1.5 0.8 -4"
+        color="#087e99"
+        align="center"
+        width="3">
+    </a-text>
+
+    <!-- CÁMARA Y CURSOR -->
+
+    <a-camera position="0 1.6 0"></a-camera>
+
+    <a-entity
+        cursor="rayOrigin: mouse"
+        raycaster="objects: .interactivo">
+    </a-entity>
+
+</a-scene>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const informacion = document.getElementById("informacion");
+    const caries = document.getElementById("caries");
+
+    const partes = {
+        corona: [document.getElementById("corona")],
+        esmalte: [document.getElementById("esmalte")],
+        raiz: [
+            document.getElementById("raiz"),
+            document.getElementById("raizDerecha")
+        ]
+    };
+
+    const etiquetas = {
+        corona: document.getElementById("etiquetaCorona"),
+        esmalte: document.getElementById("etiquetaEsmalte"),
+        raiz: document.getElementById("etiquetaRaiz")
+    };
+
+    const descripciones = {
+        corona: "CORONA: Es la parte visible del diente y participa en la masticación.",
+        esmalte: "ESMALTE: Es la capa externa que protege el diente frente al desgaste.",
+        raiz: "RAÍZ: Mantiene el diente fijado dentro del hueso."
+    };
+
+    const originales = new Map();
+
+    Object.values(partes).flat().forEach(function (elemento) {
+        originales.set(elemento, {
+            color: elemento.getAttribute("color"),
+            opacity: Number(elemento.getAttribute("opacity") || 1)
+        });
+    });
+
+    let parteSeleccionada = null;
+    let parteHover = null;
+
+    // CAMBIAR COLORES SIN MODIFICAR LA ESCALA
+
+    function actualizarAspecto() {
+
+        Object.keys(partes).forEach(function (parte) {
+
+            partes[parte].forEach(function (elemento) {
+
+                const original = originales.get(elemento);
+
+                let color = original.color;
+                let opacity = original.opacity;
+
+                if (parteSeleccionada && parte !== parteSeleccionada) {
+                    color = "#8C9AA3";
+                    opacity = 0.45;
+                }
+
+                if (parteSeleccionada === parte) {
+                    color = "#00BCD4";
+                    opacity = 1;
+                }
+
+                if (parteHover === parte) {
+                    color = "#FFB74D";
+                    opacity = 1;
+                }
+
+                elemento.setAttribute("animation__color", {
+                    property: "material.color",
+                    to: color,
+                    dur: 200,
+                    easing: "easeOutQuad",
+                    loop: false
+                });
+
+                elemento.setAttribute("animation__opacity", {
+                    property: "material.opacity",
+                    to: opacity,
+                    dur: 200,
+                    easing: "easeOutQuad",
+                    loop: false
+                });
+
+            });
+
+            etiquetas[parte].setAttribute(
+                "color",
+                parteSeleccionada === parte ? "#FF4081" : "#087e99"
+            );
+
+        });
+
+    }
+
+    function seleccionarParte(parte) {
+        parteSeleccionada = parte;
+        informacion.textContent = descripciones[parte];
+        actualizarAspecto();
+    }
+
+    // INTERACTIVIDAD DEL DIENTE
+
+    Object.keys(partes).forEach(function (parte) {
+
+        partes[parte].forEach(function (elemento) {
+
+            elemento.addEventListener("mouseenter", function () {
+                if (parteHover !== parte) {
+                    parteHover = parte;
+                    actualizarAspecto();
+                }
+            });
+
+            elemento.addEventListener("mouseleave", function () {
+                if (parteHover === parte) {
+                    parteHover = null;
+                    actualizarAspecto();
+                }
+            });
+
+            elemento.addEventListener("click", function () {
+                seleccionarParte(parte);
+            });
+
+        });
+
+        etiquetas[parte].addEventListener("click", function () {
+            seleccionarParte(parte);
+        });
+
+    });
+
+    // EVITAR QUE EL HOVER QUEDE BLOQUEADO
+
+    document.querySelector("a-scene").addEventListener(
+        "mouseleave",
+        function () {
+            if (parteHover !== null) {
+                parteHover = null;
+                actualizarAspecto();
+            }
+        }
+    );
+
+    // CARIES
+
+    document.getElementById("activarCaries").addEventListener(
+        "click",
+        function () {
+            caries.setAttribute("visible", true);
+            informacion.textContent =
+                "La caries deteriora los tejidos duros del diente.";
+        }
+    );
+
+    document.getElementById("restaurar").addEventListener(
+        "click",
+        function () {
+            caries.setAttribute("visible", false);
+            parteSeleccionada = null;
+            parteHover = null;
+            actualizarAspecto();
+
+            informacion.textContent =
+                "El diente ha recuperado su aspecto original.";
+        }
+    );
+
+    // CUESTIONARIO
+
+    const preguntas = [
+        {
+            pregunta: "¿Qué parte del diente es visible?",
+            respuestas: ["Raíz", "Corona", "Pulpa"],
+            correcta: 1
+        },
+        {
+            pregunta: "¿Qué estructura protege la corona?",
+            respuestas: ["Esmalte", "Raíz", "Encía"],
+            correcta: 0
+        },
+        {
+            pregunta: "¿Qué parte fija el diente al hueso?",
+            respuestas: ["Corona", "Esmalte", "Raíz"],
+            correcta: 2
+        }
+    ];
+
+    let preguntaActual = 0;
+    let puntuacion = 0;
+
+    const panelQuiz = document.getElementById("panelQuiz");
+    const preguntaTexto = document.getElementById("pregunta");
+    const respuestasDiv = document.getElementById("respuestas");
+    const resultado = document.getElementById("resultado");
+
+    const botonSiguiente = document.getElementById("siguientePregunta");
+    const botonReiniciar = document.getElementById("reiniciarQuiz");
+    const botonIniciar = document.getElementById("iniciarQuiz");
+
+    botonIniciar.addEventListener("click", function () {
+        botonIniciar.style.display = "none";
+        panelQuiz.style.display = "block";
+        preguntaActual = 0;
+        puntuacion = 0;
+        mostrarPregunta();
+    });
+
+    function mostrarPregunta() {
+
+        resultado.textContent = "";
+        respuestasDiv.innerHTML = "";
+
+        botonSiguiente.style.display = "none";
+        botonReiniciar.style.display = "none";
+
+        const actual = preguntas[preguntaActual];
+        preguntaTexto.textContent = actual.pregunta;
+
+        actual.respuestas.forEach(function (respuesta, indice) {
+
+            const boton = document.createElement("button");
+            boton.textContent = respuesta;
+            boton.type = "button";
+
+            boton.addEventListener("click", function () {
+                comprobarRespuesta(indice);
+            });
+
+            respuestasDiv.appendChild(boton);
+        });
+    }
+
+    function comprobarRespuesta(indice) {
+
+        const actual = preguntas[preguntaActual];
+
+        respuestasDiv.querySelectorAll("button").forEach(function (boton) {
+            boton.disabled = true;
+        });
+
+        if (indice === actual.correcta) {
+            puntuacion++;
+            resultado.textContent = "¡Correcto!";
+            resultado.style.color = "green";
+        } else {
+            resultado.textContent =
+                "Incorrecto. La respuesta correcta es: " +
+                actual.respuestas[actual.correcta];
+            resultado.style.color = "red";
+        }
+
+        if (preguntaActual < preguntas.length - 1) {
+            botonSiguiente.style.display = "block";
+        } else {
+            finalizarQuiz();
+        }
+    }
+
+    botonSiguiente.addEventListener("click", function () {
+        preguntaActual++;
+        mostrarPregunta();
+    });
+
+    function finalizarQuiz() {
+
+        preguntaTexto.textContent = "Cuestionario finalizado";
+        respuestasDiv.innerHTML = "";
+
+        resultado.textContent =
+            "Has conseguido " + puntuacion +
+            " de " + preguntas.length + " puntos.";
+
+        resultado.style.color = "#087e99";
+
+        botonSiguiente.style.display = "none";
+        botonReiniciar.style.display = "block";
+    }
+
+    botonReiniciar.addEventListener("click", function () {
+        preguntaActual = 0;
+        puntuacion = 0;
+        mostrarPregunta();
+    });
+
+});
+</script>
+
+</body>
+</html>

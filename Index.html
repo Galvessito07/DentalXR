@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DentalXR - Exploración Dental Interactiva</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f7fa;
+            color: #243746;
+            line-height: 1.6;
+        }
+
+        /* CABECERA */
+
+        header {
+            background: #087e99;
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        /* NAVEGACIÓN */
+
+        nav {
+            background: #07566a;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #087e99;
+        }
+
+        h3 {
+            color: #07566a;
+        }
+
+        /* TARJETAS ANATOMÍA */
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background: #e8f5f8;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .tarjeta h3 {
+            margin-top: 0;
+        }
+
+        /* RADIOGRAFÍA */
+
+        .radiografia-contenedor {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .radiografia-img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .imagen-interactiva {
+            position: relative;
+            width: 100%;
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .imagen-interactiva img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* MARCADORES RADIOGRAFÍA */
+
+        .marcador {
+            position: absolute;
+            display: none;
+            border: 3px solid #FF4081;
+            background: rgba(255,64,129,0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,64,129,0.7);
+            pointer-events: none;
+        }
+
+        #marcadorIncisivos {
+            width: 20%;
+            height: 30%;
+            top: 35%;
+            left: 40%;
+        }
+
+        #marcadorCaninos {
+            width: 35%;
+            height: 30%;
+            top: 35%;
+            left: 32%;
+        }
+
+        #marcadorPremolares {
+            width: 55%;
+            height: 35%;
+            top: 35%;
+            left: 22%;
+        }
+
+        #marcadorMolares {
+            width: 85%;
+            height: 45%;
+            top: 30%;
+            left: 7%;
+        }
+
+        /* BOTONES RADIOGRAFÍA */
+
+        .botones-dentales {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .botones-dentales button {
+            padding: 12px 20px;
+            background: #087e99;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .botones-dentales button:hover {
+            background: #07566a;
+        }
+
+        #informacionDental {
+            margin-top: 20px;
+            padding: 18px;
+            background: #e8f5f8;
+            border-left: 4px solid #087e99;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        /* ESCENA 3D */
+
+        iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+            background: #dceaf0;
+        }
+
+        /* AVISOS */
+
+        .aviso {
+            background: #e8f5f8;
+            padding: 15px;
+            border-left: 4px solid #087e99;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+
+        /* BOTÓN REALIDAD AUMENTADA */
+
+        .boton-ar {
+            display: inline-block;
+            background: #087e99;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .boton-ar:hover {
+            background: #07566a;
+        }
+
+        /* FUENTES */
+
+        a {
+            color: #087e99;
+        }
+
+        /* PIE DE PÁGINA */
+
+        footer {
+            background: #07566a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* DISEÑO RESPONSIVE */
+
+        @media (max-width: 600px) {
+
+            nav a {
+                margin: 6px;
+            }
+
+            header h1 {
+                font-size: 32px;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            section {
+                padding: 20px;
+            }
+
+            iframe {
+                height: 400px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- CABECERA -->
+
+    <header>
+
+        <h1>DentalXR</h1>
+
+        <p>
+            Explora la anatomía dental mediante realidad mixta
+        </p>
+
+    </header>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+
+    <nav>
+
+        <a href="#inicio">Inicio</a>
+
+        <a href="#anatomia">Anatomía dental</a>
+
+        <a href="#radiografia">Radiografía</a>
+
+        <a href="#experiencia">Experiencia 3D</a>
+
+        <a href="#realidad-aumentada">Realidad aumentada</a>
+
+        <a href="#fuentes">Fuentes</a>
+
+    </nav>
+
+    <main>
+
+        <!-- PRESENTACIÓN -->
+
+        <section id="inicio">
+
+            <h2>Bienvenido a DentalXR</h2>
+
+            <p>
+                DentalXR es una aplicación educativa que permite
+                conocer la estructura de los dientes mediante
+                contenidos multimedia y una experiencia interactiva
+                desarrollada con realidad mixta.
+            </p>
+
+            <p>
+                A través de un entorno tridimensional, el usuario
+                podrá observar diferentes partes de un diente,
+                descubrir sus características y comprender mejor
+                la importancia de la salud bucodental.
+            </p>
+
+        </section>
+
+        <!-- ANATOMÍA DENTAL -->
+
+        <section id="anatomia">
+
+            <h2>Conoce la anatomía dental</h2>
+
+            <p>
+                Los dientes están formados por diferentes estructuras
+                que cumplen funciones importantes en la alimentación
+                y la salud bucodental.
+            </p>
+
+            <div class="tarjetas">
+
+                <div class="tarjeta">
+
+                    <h3>Corona</h3>
+
+                    <p>
+                        Es la parte visible del diente.
+                        Participa en la masticación de los alimentos.
+                    </p>
+
+                </div>
+
+                <div class="tarjeta">
+
+                    <h3>Esmalte</h3>
+
+                    <p>
+                        Es la capa externa que protege la corona
+                        frente al desgaste y otros agentes.
+                    </p>
+
+                </div>
+
+                <div class="tarjeta">
+
+                    <h3>Raíz</h3>
+
+                    <p>
+                        Es la parte del diente situada dentro
+                        del hueso y permite su fijación.
+                    </p>
+
+                </div>
+
+                <div class="tarjeta">
+
+                    <h3>Pulpa dental</h3>
+
+                    <p>
+                        Es el tejido interno que contiene
+                        nervios y vasos sanguíneos.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RADIOGRAFÍA PANORÁMICA -->
+
+        <section id="radiografia">
+
+            <h2>Radiografía panorámica dental</h2>
+
+            <p>
+                La radiografía panorámica permite observar de forma
+                general las estructuras dentales y parte de los maxilares.
+                Es una herramienta utilizada en odontología para
+                apoyar la evaluación de la salud bucodental.
+            </p>
+
+            <div class="radiografia-contenedor">
+
+                <!-- IMAGEN CON MARCADORES -->
+
+                <div class="imagen-interactiva">
+
+                    <img
+                        src="recursos/panoramica.webp"
+                        alt="Radiografía panorámica dental"
+                        class="radiografia-img">
+
+                    <div id="marcadorIncisivos" class="marcador"></div>
+
+                    <div id="marcadorCaninos" class="marcador"></div>
+
+                    <div id="marcadorPremolares" class="marcador"></div>
+
+                    <div id="marcadorMolares" class="marcador"></div>
+
+                </div>
+
+                <!-- BOTONES -->
+
+                <div class="botones-dentales">
+
+                    <button type="button" onclick="mostrarDiente('incisivos')">
+                        Incisivos
+                    </button>
+
+                    <button type="button" onclick="mostrarDiente('caninos')">
+                        Caninos
+                    </button>
+
+                    <button type="button" onclick="mostrarDiente('premolares')">
+                        Premolares
+                    </button>
+
+                    <button type="button" onclick="mostrarDiente('molares')">
+                        Molares
+                    </button>
+
+                </div>
+
+                <!-- INFORMACIÓN -->
+
+                <div id="informacionDental">
+                    Selecciona un tipo de diente para conocer su función.
+                </div>
+
+            </div>
+
+            <p>
+                En esta imagen podemos observar la distribución de
+                los dientes y sus raíces. A continuación, mediante
+                el modelo tridimensional interactivo, podrás explorar
+                algunas de las principales partes que componen un diente.
+            </p>
+
+        </section>
+
+        <!-- EXPERIENCIA 3D -->
+
+        <section id="experiencia">
+
+            <h2>Exploración dental interactiva</h2>
+
+            <p>
+                En esta experiencia podrás explorar un modelo
+                tridimensional de un diente y descubrir
+                sus diferentes estructuras.
+            </p>
+
+            <iframe
+                src="recursos/dental.html"
+                title="Exploración dental interactiva con A-Frame"
+                allow="xr-spatial-tracking; fullscreen"
+                allowfullscreen>
+            </iframe>
+
+            <div class="aviso">
+
+                <strong>Instrucciones:</strong>
+
+                utiliza el ratón para observar la escena.
+                Selecciona las partes del diente para consultar
+                información sobre su función.
+
+                También puedes activar una caries,
+                restaurar el diente y completar
+                un cuestionario interactivo.
+
+            </div>
+
+        </section>
+
+        <!-- REALIDAD AUMENTADA -->
+
+        <section id="realidad-aumentada">
+
+            <h2>Exploración dental en realidad aumentada</h2>
+
+            <p>
+                DentalXR permite visualizar un modelo tridimensional
+                de un diente sobre una imagen física mediante
+                la tecnología de rastreo de imágenes MindAR.
+            </p>
+
+            <p>
+                La aplicación utiliza la cámara del dispositivo
+                para reconocer una imagen de referencia y colocar
+                sobre ella un objeto virtual.
+            </p>
+
+            <h3>¿Cómo funciona?</h3>
+
+            <ol>
+                <li>
+                    Abre la experiencia de realidad aumentada.
+                </li>
+
+                <li>
+                    Permite el acceso a la cámara.
+                </li>
+
+                <li>
+                    Apunta a la radiografía panorámica utilizada
+                    como imagen de referencia.
+                </li>
+
+                <li>
+                    Observa cómo aparece el modelo dental
+                    tridimensional sobre la imagen.
+                </li>
+
+                <li>
+                    Selecciona la corona del diente
+                    para cambiar su color.
+                </li>
+            </ol>
+
+            <!-- BOTÓN -->
+
+            <a
+                href="recursos/dental-ar.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="boton-ar">
+
+                Iniciar realidad aumentada
+
+            </a>
+
+            <div class="aviso">
+
+                <strong>Importante:</strong>
+
+                esta experiencia necesita acceso a la cámara
+                y una imagen de referencia.
+
+                Puedes utilizar la radiografía panorámica
+                mostrada anteriormente desde otro dispositivo
+                o imprimirla en papel.
+
+            </div>
+
+        </section>
+
+        <!-- FUENTES -->
+
+        <section id="fuentes">
+
+            <h2>Fuentes y recursos</h2>
+
+            <p>
+                Para el desarrollo de DentalXR se han utilizado
+                tecnologías y recursos relacionados con la
+                realidad virtual, la realidad aumentada
+                y el desarrollo web.
+            </p>
+
+            <ul>
+
+                <li>
+                    <a
+                        href="https://aframe.io/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        A-Frame
+                    </a>
+                    - Creación de escenas tridimensionales.
+                </li>
+
+                <li>
+                    <a
+                        href="https://github.com/hannibalov/mindar/wiki/Home-es"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Tutorial de MindAR
+                    </a>
+                    - Rastreo de imágenes e interactividad.
+                </li>
+
+                <li>
+                    <a
+                        href="https://developer.mozilla.org/es/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        MDN Web Docs
+                    </a>
+                    - Documentación de HTML, CSS y JavaScript.
+                </li>
+
+            </ul>
+
+            <p>
+                El modelo dental tridimensional se ha construido
+                mediante figuras geométricas de A-Frame.
+            </p>
+
+            <p>
+                La procedencia de la radiografía panorámica
+                y las referencias utilizadas para los contenidos
+                educativos se documentarán en la entrega final.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer>
+
+        <p>
+            DentalXR | Proyecto de Realidad Mixta
+        </p>
+
+        <p>
+            Jorge Gálvez Bravo - UOC
+        </p>
+
+    </footer>
+
+    <!-- JAVASCRIPT RADIOGRAFÍA -->
+
+    <script>
+
+        function mostrarDiente(tipo) {
+
+            const informacion =
+                document.getElementById("informacionDental");
+
+            const descripciones = {
+
+                incisivos:
+                    "INCISIVOS: Son los dientes delanteros y su función principal es cortar los alimentos.",
+
+                caninos:
+                    "CANINOS: Son dientes puntiagudos que permiten desgarrar los alimentos.",
+
+                premolares:
+                    "PREMOLARES: Se encuentran entre los caninos y los molares. Ayudan a triturar los alimentos.",
+
+                molares:
+                    "MOLARES: Son los dientes posteriores y se encargan principalmente de triturar y moler los alimentos."
+
+            };
+
+            informacion.textContent = descripciones[tipo];
+
+            // OCULTAR MARCADORES
+
+            document.querySelectorAll(".marcador").forEach(
+                function (marcador) {
+                    marcador.style.display = "none";
+                }
+            );
+
+            // MOSTRAR MARCADOR SELECCIONADO
+
+            const marcadores = {
+
+                incisivos: "marcadorIncisivos",
+                caninos: "marcadorCaninos",
+                premolares: "marcadorPremolares",
+                molares: "marcadorMolares"
+
+            };
+
+            document.getElementById(
+                marcadores[tipo]
+            ).style.display = "block";
+
+        }
+
+    </script>
+
+</body>
+</html>

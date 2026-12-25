@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>DentalXR - Realidad Aumentada</title>
+
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #instrucciones {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            z-index: 9999;
+            background: rgba(255,255,255,0.92);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #volver {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #087e99;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="instrucciones">
+        Apunta la cámara a la imagen de referencia.
+        Cuando aparezca el diente, tócalo para cambiar su color.
+    </div>
+
+    <a href="../index.html" id="volver">
+        Volver a DentalXR
+    </a>
+
+    <!-- ESCENA MINDAR -->
+
+    <a-scene
+        mindar-image="imageTargetSrc: ./targets.mind;"
+        color-space="sRGB"
+        renderer="colorManagement: true;"
+        vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false">
+
+        <!-- ILUMINACIÓN -->
+
+        <a-light
+            type="ambient"
+            intensity="1">
+        </a-light>
+
+        <a-light
+            type="directional"
+            position="0 2 2"
+            intensity="0.8">
+        </a-light>
+
+        <!-- CÁMARA -->
+
+        <a-camera
+            position="0 0 0"
+            look-controls="enabled: false"
+            cursor="fuse: false; rayOrigin: mouse;"
+            raycaster="far: 10000; objects: .interactivo">
+        </a-camera>
+
+        <!-- IMAGEN RASTREADA -->
+
+        <a-entity
+            id="objetivoDental"
+            mindar-image-target="targetIndex: 0">
+
+            <!-- MODELO DENTAL -->
+
+            <a-entity
+                id="dienteAR"
+                position="0 0 0.25"
+                scale="0.35 0.35 0.35"
+
+                animation="property: rotation;
+                           from: 0 -15 0;
+                           to: 0 15 0;
+                           dir: alternate;
+                           dur: 2000;
+                           loop: true;">
+
+                <!-- CORONA -->
+
+                <a-sphere
+                    id="coronaAR"
+                    class="interactivo"
+                    position="0 0.5 0"
+                    scale="1 0.8 0.8"
+                    color="#FFFFFF">
+                </a-sphere>
+
+                <!-- RAÍZ IZQUIERDA -->
+
+                <a-cone
+                    class="interactivo"
+                    position="-0.35 -0.65 0"
+                    radius-bottom="0.05"
+                    radius-top="0.35"
+                    height="1.8"
+                    color="#F5E6CC">
+                </a-cone>
+
+                <!-- RAÍZ DERECHA -->
+
+                <a-cone
+                    class="interactivo"
+                    position="0.35 -0.65 0"
+                    radius-bottom="0.05"
+                    radius-top="0.35"
+                    height="1.8"
+                    color="#F5E6CC">
+                </a-cone>
+
+            </a-entity>
+
+            <!-- TEXTO -->
+
+            <a-text
+                value="DENTALXR"
+                color="#087e99"
+                align="center"
+                position="0 0.7 0"
+                width="2">
+            </a-text>
+
+        </a-entity>
+
+    </a-scene>
+
+    <!-- INTERACTIVIDAD -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const corona = document.getElementById("coronaAR");
+            const instrucciones = document.getElementById("instrucciones");
+
+            let resaltado = false;
+
+            corona.addEventListener("click", function () {
+
+                resaltado = !resaltado;
+
+                corona.setAttribute(
+                    "color",
+                    resaltado ? "#00BCD4" : "#FFFFFF"
+                );
+
+                instrucciones.textContent = resaltado
+                    ? "Has seleccionado la corona dental."
+                    : "Toca el diente para explorar su anatomía.";
+
+            });
+
+            const objetivo = document.getElementById("objetivoDental");
+
+            objetivo.addEventListener("targetFound", function () {
+                instrucciones.textContent =
+                    "¡Imagen reconocida! Toca la corona del diente.";
+            });
+
+            objetivo.addEventListener("targetLost", function () {
+                instrucciones.textContent =
+                    "Apunta nuevamente a la imagen de referencia.";
+            });
+
+        });
+    </script>
+
+</body>
+</html>
